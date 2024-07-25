@@ -1,0 +1,16 @@
+services:
+  #dbコンテナ
+  db:
+    image: mysql:8.3
+    volumes:
+      - db-data:/var/lib/mysql
+  #webコンテナ
+  web:
+    build: .
+    depends_on:
+      - db
+    environment:
+      TZ: Asia/Tokyo
+    tty: true
+volumes:
+  db-data:

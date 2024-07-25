@@ -1,0 +1,2 @@
+class ReminderTime < ApplicationRecord
+end
