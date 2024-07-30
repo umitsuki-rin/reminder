@@ -1,0 +1,16 @@
+= turbo_frame_tag user do
+  = form_with model: user do |f|
+    .container.mx-auto.text-center
+      .grid.grid-cols-4.fw-bold.border-t
+        .m-3.form.relative
+          = f.text_field :code, id: "code", placeholder: "Code", class: "input-field"
+          = f.label :code, class: "input-label"
+        .m-3.form.relative
+          = f.text_field :name, id: "name", placeholder: "Name", class: "input-field"
+          = f.label :name, class: "input-label"
+        .m-3.form.relative
+          = f.password_field :password, id: "password", placeholder: "Password", class: "input-field"
+          = f.label :password, class: "input-label"
+        .my-auto
+          = f.submit "保存", class: "btn-success"
+          = link_to "キャンセル", user, class: "btn-outline-danger"

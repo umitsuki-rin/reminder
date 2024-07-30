@@ -1,0 +1,10 @@
+= turbo_frame_tag user do
+  .grid.grid-cols-4.fw-bold.border-t.relative
+    = link_to "", edit_user_path(user), class: "absolute w-full h-full"
+    .py-3 = user.code
+    .py-3 = user.name
+    .py-3
+    .relative.mx-auto
+      .absolute.flex.items-center.h-full
+        = button_to user_path(user), method: :delete, data: { turbo_confirm: "本当に削除しますか？" }, class: "py-3 px-4 inline-flex items-center gap-x-2 text-sm font-medium rounded-lg border border-transparent bg-red-500 text-white hover:bg-red-600 focus:outline-none focus:bg-red-600 disabled:opacity-50 disabled:pointer-events-none" do
+          i.fa-solid.fa-trash
