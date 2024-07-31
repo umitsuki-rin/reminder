@@ -1,0 +1,13 @@
+.container.mx-auto
+  #flash
+    - flash.each do |key, value|
+      - next if key == 'timedout'
+      #dismiss-alert.hs-removing:translate-x-5.hs-removing:opacity-0.transition.duration-300.bg-teal-50.border.border-teal-200.text-sm.text-teal-800.rounded-lg.p-4 class="#{key == 'notice' || key == 'success' ? 'alert-success' : 'alert-error'}" role="alert" tabindex="-1" aria-labelledby="hs-dismiss-button-label"
+        .flex
+          .ms-2
+            h3.text-sm.font-medium.hs-dismiss-button-label
+              - if value.is_a?(Array)
+                - value.each do |message|
+                  = message
+              - else
+                = value

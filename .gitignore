@@ -2,3 +2,4 @@
 !/docker_volumes/.keep
 
 *.env
+/node_modules/*
