@@ -1,0 +1,26 @@
+= turbo_frame_tag remind do
+  = form_with model: remind do |f|
+    .card.my-3
+      .m-3.form.relative.w-5/6.max-w-96
+        = f.text_field :title, id: "title", placeholder: "Title", class: "input-field"
+        = f.label :title, class: "input-label"
+      .m-3.form.relative.w-5/6.max-w-96
+        = f.text_field :start_at, id: "start_at", placeholder: "StartAt", class: "input-field"
+        = f.label :start_at, class: "input-label"
+      .m-3.form.relative.w-5/6.max-w-96
+        = f.fields_for :reminder_time do |rt|
+          - reminder_flags.each do |flag|
+            .flex.form.items-center
+              = rt.check_box flag[:name], id: flag[:name]
+              = rt.label flag[:name], class: "text-sm text-gray-500 ms-3", for: flag[:name] do
+                = flag[:label]
+      .
+        = f.check_box :snooze_flag, id: "snooze_flag"
+        = f.label :snooze_flag, class: "text-gray-500 ms-3", for: "snooze_flag"
+      .m-3.form.relative.w-5/6.max-w-96
+        = f.number_field :snooze_time, id: "snooze_time", placeholder: "snooze_time", class: "input-field", min: 1
+        = f.label :snooze_time, class: "input-label"
+
+      .my-auto
+        = f.submit "保存", class: "btn-success"
+        = link_to "キャンセル", remind, class: "btn-outline-danger"
