@@ -4,9 +4,15 @@
       .m-3.form.relative.w-5/6.max-w-96
         = f.text_field :title, id: "title", placeholder: "Title", class: "input-field"
         = f.label :title, class: "input-label"
-      .m-3.form.relative.w-5/6.max-w-96
-        = f.text_field :start_at, id: "start_at", placeholder: "StartAt", class: "input-field"
-        = f.label :start_at, class: "input-label"
+      .grid.grid-cols-2.w-5/6.max-w-96.m-3.gap-2
+        .form.relative
+          = f.text_field :start_at_date, id: "start_at_date", placeholder: "StartAtDate", class: "input-field", id: "datepicker", datepicker: "", 'datepicker-format': "yyyy/mm/dd", value: remind.start_at&.to_date, required: true
+          = f.label :start_at_date, class: "input-label"
+        .form.relative
+          .absolute.inset-y-0.end-5.top-4.flex.items-center.pointer-events-none
+            i.fa-solid.fa-clock.w-4.h-4.text-gray-500
+          = f.time_field :start_at_time, id: "start_at_time", placeholder: "StartAtTime", class: "input-field", id: "time", type: "time", value: remind.start_at&.strftime("%H:%M"), required: true
+          = f.label :start_at_time, class: "input-label"
       .m-3.form.relative.w-5/6.max-w-96
         = f.fields_for :reminder_time do |rt|
           - reminder_flags.each do |flag|

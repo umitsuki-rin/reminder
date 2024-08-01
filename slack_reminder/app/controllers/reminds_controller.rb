@@ -3,7 +3,6 @@ class RemindsController < ApplicationController
   before_action :set_remind, only: [:show, :edit, :update, :destroy]
 
   def index
-    # @reminds = current_user.reminds
     @reminds = Remind.where(user_id: current_user.id).order(start_at: :desc)
   end
 
@@ -16,7 +15,7 @@ class RemindsController < ApplicationController
   end
 
   def create
-    @remind = Remind.new(remind_params.merge(user_id: current_user.id, start_at: Time.zone.now.next_day(1)))
+    @remind = Remind.new(remind_params.merge(user_id: current_user.id, start_at: combine_date_and_time(remind_params[:start_at_date], remind_params[:start_at_time])))
     ActiveRecord::Base.transaction do
       @remind.save!
     end
@@ -31,7 +30,7 @@ class RemindsController < ApplicationController
   end
 
   def update
-    if @remind.update(remind_params)
+    if @remind.update(remind_params.merge(start_at: combine_date_and_time(remind_params[:start_at_date], remind_params[:start_at_time])))
       flash[:notice] = "更新しました"
     else
       flash.now[:alert] = @remind.errors.full_messages.join(", ")
@@ -57,12 +56,16 @@ class RemindsController < ApplicationController
 
     def remind_params
       params.require(:remind).permit(
-        :title, :start_at, :snooze_flag, :snooze_time,
+        :title, :start_at_date, :start_at_time, :snooze_flag, :snooze_time,
         reminder_time_attributes: [
           :one_min_before_flag, :three_min_before_flag, :five_min_before_flag,
           :ten_min_before_flag, :fifteen_min_before_flag, :thirty_min_before_flag,
           :one_hour_before_flag, :three_hour_before_flag, :one_day_before_flag
         ]
       )
+    end
+
+    def combine_date_and_time(date, time)
+      DateTime.parse("#{date} #{time}")
     end
 end
