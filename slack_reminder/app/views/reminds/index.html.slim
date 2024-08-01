@@ -1,0 +1,7 @@
+.container.mx-auto.text-center
+  = link_to new_remind_path, class: "w-2/5 btn-primary bg-dull-blue-200 hover:bg-dull-blue-100", data: { turbo_frame: dom_id(Remind.new) } do
+    i.fa-solid.fa-circle-plus.text-white.text-3xl
+.container.mt-3.mx-auto.text-center
+  #reminds
+    = turbo_frame_tag Remind.new
+    = render @reminds

@@ -1,0 +1,12 @@
+= turbo_frame_tag remind do
+  .relative.my-2.flex.justify-center class="remind-card#{remind.past_data? ? "-past" : ""}"
+    .absolute.flex.flex-col class="left-5 md:left-[-50px]"
+      - if remind&.snooze_time
+        i.fa-regular.fa-bell.text-dull-blue-200.text-4xl
+        .text-sm = "#{remind.snooze_time}分"
+    = link_to "", edit_remind_path(remind), class: "absolute w-full h-full left-0"
+    .text-2xl.break-all.text-start.p-1 = remind.title
+    = remind.start_at
+    .absolute.right-0.mx-5
+      = button_to remind_path(remind), method: :delete, class: "rounded-full p-4 inline-flex border border-transparent bg-red-500 hover:bg-red-600 text-2xl" do
+        i.fa-solid.fa-trash.text-white
