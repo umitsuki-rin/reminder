@@ -28,5 +28,5 @@
         = f.label :snooze_time, class: "input-label"
 
       .my-auto
-        = f.submit "保存", class: "btn-success"
-        = link_to "キャンセル", remind, class: "btn-outline-danger"
+        = f.submit t("helpers.submit.submit"), class: "btn-success"
+        = link_to t("helpers.cancel"), remind, class: "btn-outline-danger"

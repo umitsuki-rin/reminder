@@ -1,6 +1,20 @@
 class RemindsController < ApplicationController
+  require 'ice_nine'
+
   before_action :authenticate_user!
   before_action :set_remind, only: [:show, :edit, :update, :destroy]
+
+  REMIND_TIME_FLAGS = IceNine.deep_freeze({
+    one_min_before_flag: 1.minute,
+    three_min_before_flag: 3.minutes,
+    five_min_before_flag: 5.minutes,
+    ten_min_before_flag: 10.minutes,
+    fifteen_min_before_flag: 15.minutes,
+    thirty_min_before_flag: 30.minutes,
+    one_hour_before_flag: 1.hour,
+    three_hour_before_flag: 3.hours,
+    one_day_before_flag: 1.day
+  })
 
   def index
     @reminds = Remind.where(user_id: current_user.id).order(start_at: :desc)
@@ -19,10 +33,10 @@ class RemindsController < ApplicationController
     ActiveRecord::Base.transaction do
       @remind.save!
     end
-    flash[:notice] = "登録しました"
+    set_reminders
+    flash.now[:notice] = t(".success")
   rescue ActiveRecord::RecordInvalid => e
-    flash.now[:alert] = e.record.errors.full_messages.join(", ")
-    render turbo_stream: turbo_stream.update("flash", partial: "flash")
+    record_invalid_handler(e)
   end
 
   def edit
@@ -30,19 +44,18 @@ class RemindsController < ApplicationController
   end
 
   def update
-    if @remind.update(remind_params.merge(start_at: combine_date_and_time(remind_params[:start_at_date], remind_params[:start_at_time])))
-      flash[:notice] = "更新しました"
-    else
-      flash.now[:alert] = @remind.errors.full_messages.join(", ")
-      respond_to do |format|
-        format.turbo_stream { render turbo_stream: turbo_stream.update("flash", partial: "flash") }
-      end
+    ActiveRecord::Base.transaction do
+      @remind.update!(remind_params.merge(start_at: combine_date_and_time(remind_params[:start_at_date], remind_params[:start_at_time])))
     end
+    set_reminders
+    flash.now[:notice] = t(".success")
+  rescue ActiveRecord::RecordInvalid => e
+    record_invalid_handler(e)
   end
 
   def destroy
     @remind.destroy
-    flash.now.notice = "削除しました。"
+    flash.now.notice = t(".success")
   end
 
   def setting
@@ -58,7 +71,7 @@ class RemindsController < ApplicationController
       params.require(:remind).permit(
         :title, :start_at_date, :start_at_time, :snooze_flag, :snooze_time,
         reminder_time_attributes: [
-          :one_min_before_flag, :three_min_before_flag, :five_min_before_flag,
+          :id, :one_min_before_flag, :three_min_before_flag, :five_min_before_flag,
           :ten_min_before_flag, :fifteen_min_before_flag, :thirty_min_before_flag,
           :one_hour_before_flag, :three_hour_before_flag, :one_day_before_flag
         ]
@@ -66,6 +79,26 @@ class RemindsController < ApplicationController
     end
 
     def combine_date_and_time(date, time)
-      DateTime.parse("#{date} #{time}")
+      Time.zone.parse("#{date} #{time}")
+    end
+
+    def set_reminders
+      current_time = Time.zone.now
+      @snoozed_flag = false
+      reminder_time = @remind.reminder_time
+      REMIND_TIME_FLAGS.each do |flag, duration|
+        if reminder_time.send(flag) == 1
+          scheduled_time = @remind.start_at - duration
+          # スヌーズが有効かつスヌーズが未設定の場合
+          set_snooze(scheduled_time + @remind.snooze_time.minute) if @remind.snooze_on? && !@snoozed_flag && scheduled_time > current_time
+          # リマインド時間が現在より後の場合
+          RemindJob.set(wait_until: scheduled_time).perform_later(@remind, duration) if scheduled_time > current_time
+        end
+      end
+    end
+
+    def set_snooze(exec_time)
+      SnoozeJob.set(wait_until: exec_time).perform_later(@remind)
+      @snoozed_flag = true
     end
 end

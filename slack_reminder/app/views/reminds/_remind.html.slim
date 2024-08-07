@@ -6,7 +6,7 @@
         .text-sm = "#{remind.snooze_time}分"
     = link_to "", edit_remind_path(remind), class: "absolute w-full h-full left-0"
     .text-2xl.break-all.text-start.p-1 = remind.title
-    = remind.start_at
+    = remind.start_at.strftime('%Y年 %m月%d日 %H:%M～')
     .absolute.right-0.mx-5
       = button_to remind_path(remind), method: :delete, class: "rounded-full p-4 inline-flex border border-transparent bg-red-500 hover:bg-red-600 text-2xl" do
         i.fa-solid.fa-trash.text-white
