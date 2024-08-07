@@ -10,18 +10,18 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2024_07_26_546241) do
+ActiveRecord::Schema[7.1].define(version: 2024_07_25_025646) do
   create_table "reminder_times", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "remind_id", null: false
-    t.integer "one_min_before_flag", default: 0
-    t.integer "three_min_before_flag", default: 0
-    t.integer "five_min_before_flag", default: 0
-    t.integer "ten_min_before_flag", default: 0
-    t.integer "fifteen_min_before_flag", default: 0
-    t.integer "thirty_min_before_flag", default: 0
-    t.integer "one_hour_before_flag", default: 0
-    t.integer "three_hour_before_flag", default: 0
-    t.integer "one_day_before_flag", default: 0
+    t.integer "one_min_before_flag", limit: 1, default: 0
+    t.integer "three_min_before_flag", limit: 1, default: 0
+    t.integer "five_min_before_flag", limit: 1, default: 0
+    t.integer "ten_min_before_flag", limit: 1, default: 0
+    t.integer "fifteen_min_before_flag", limit: 1, default: 0
+    t.integer "thirty_min_before_flag", limit: 1, default: 0
+    t.integer "one_hour_before_flag", limit: 1, default: 0
+    t.integer "three_hour_before_flag", limit: 1, default: 0
+    t.integer "one_day_before_flag", limit: 1, default: 0
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
   end
@@ -30,7 +30,7 @@ ActiveRecord::Schema[7.1].define(version: 2024_07_26_546241) do
     t.bigint "user_id", null: false
     t.string "title", null: false
     t.datetime "start_at", null: false
-    t.integer "snooze_flag"
+    t.integer "snooze_flag", limit: 1
     t.integer "snooze_time"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -39,13 +39,13 @@ ActiveRecord::Schema[7.1].define(version: 2024_07_26_546241) do
   create_table "users", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "code", null: false
     t.string "name", null: false
-    t.integer "auto_schedule_delete_flag", default: 1
-    t.integer "default_snooze_flag", default: 0
+    t.string "password_digest", null: false
+    t.string "slack_member_id"
+    t.integer "auto_remind_delete_flag", limit: 1, default: 1
+    t.integer "default_snooze_flag", limit: 1, default: 0
     t.integer "default_snooze_time", default: 5
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.string "password"
-    t.string "password_digest"
   end
 
 end

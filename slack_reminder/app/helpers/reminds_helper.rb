@@ -1,4 +1,5 @@
 module RemindsHelper
+  # TODO: ymlファイルに移動
   def reminder_flags
     [
       { name: :one_min_before_flag, label: "1分前" },

@@ -2,14 +2,14 @@
 @tailwind components;
 @tailwind utilities;
 
-@layer base {
-  @font-face {
-    font-family: 'YasashisaGothic';
-    src: url('../fonts/YasashisaGothicBold-V2.otf') format('opentype');
-    font-style: normal;
-    font-weight: normal;
-  }
+@font-face {
+  font-family: 'YasashisaGothic';
+  src: url('/fonts/YasashisaGothicBold-V2.otf') format('opentype');
+  font-style: normal;
+  font-weight: normal;
+}
 
+@layer base {
   html {
     font-family: "YasashisaGothic";
   }

@@ -18,29 +18,26 @@ class UsersController < ApplicationController
     ActiveRecord::Base.transaction do
       @user.save!
     end
-    flash[:notice] = "登録しました"
+    flash.now[:notice] = t(".success")
   rescue ActiveRecord::RecordInvalid => e
-    flash.now[:alert] = e.record.errors.full_messages.join(", ")
-    render turbo_stream: turbo_stream.update("flash", partial: "flash")
+    record_invalid_handler(e)
   end
 
   def edit
   end
 
   def update
-    if @user.update(user_params)
-      flash[:notice] = "更新しました"
-    else
-      flash.now[:alert] = @user.errors.full_messages.join(", ")
-      respond_to do |format|
-        format.turbo_stream { render turbo_stream: turbo_stream.update("flash", partial: "flash") }
-      end
+    ActiveRecord::Base.transaction do
+      @user.update!(user_params)
     end
+    flash.now[:notice] = t(".success")
+  rescue ActiveRecord::RecordInvalid => e
+    record_invalid_handler(e)
   end
 
   def destroy
     @user.destroy
-    flash.now.notice = "削除しました。"
+    flash.now.notice = t(".success")
   end
 
   def setting
@@ -53,6 +50,6 @@ class UsersController < ApplicationController
     end
 
     def user_params
-      params.require(:user).permit(:code, :name, :password, :password_digest)
+      params.require(:user).permit(:code, :name, :password, :password_digest, :slack_member_id)
     end
 end
