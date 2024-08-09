@@ -45,7 +45,7 @@ class SlackController < ApplicationController
     remind = user.reminds.find_by(title: remind_title)
     if remind
       if remind.snooze_on?
-        remind.update(snooze_flag: 0)
+        remind.update(snooze_flag: 0, snooze_time: nil)
         send_slack_message(user.slack_member_id, t('.success', title: remind.title))
       else
         # すでにスヌーズが解除されている場合

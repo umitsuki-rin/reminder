@@ -9,7 +9,7 @@ ja:
         code: ユーザーID
         name: ユーザー名
         password: パスワード
-        slack_member_id: SlackメンバーID
+        slack_member_id: SlackチャネルID
         auto_remind_delete_flag: リマインド自動削除
         default_snooze_flag: スヌーズ機能デフォルト設定値
         default_snooze_time: スヌーズ間隔デフォルト設定値
@@ -18,7 +18,7 @@ ja:
         start_at_date: 予定開始日
         start_at_time: 予定開始時間
         snooze_flag: スヌーズ
-        snooze_time: スヌーズ間隔
+        snooze_time: スヌーズ間隔（分）
     errors:
       messages:
         record_invalid: 'バリデーションに失敗しました: %{errors}'
@@ -209,7 +209,7 @@ ja:
     index:
       code: ユーザーID
       name: ユーザー名
-      slack_member_id: SlackメンバーID
+      slack_member_id: SlackチャネルID
     create:
       success: ユーザーを追加しました
     update:
