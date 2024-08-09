@@ -12,7 +12,7 @@
           = f.text_field :slack_member_id, id: "slack_member_id", placeholder: "SlackMemberId", class: "input-field"
           = f.label :slack_member_id, class: "input-label"
         .m-3.form.relative
-          = f.password_field :password, id: "password", placeholder: "Password", class: "input-field"
+          = f.password_field :password, id: "password", placeholder: "Password", class: "input-field", value: "", autocomplete: "new-password"
           = f.label :password, class: "input-label"
         .my-auto
           = f.submit t("helpers.submit.submit"), class: "btn-success"

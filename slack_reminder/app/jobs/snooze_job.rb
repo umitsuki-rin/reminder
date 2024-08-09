@@ -6,7 +6,8 @@ class SnoozeJob < ApplicationJob
     user = remind.user
     if remind.snooze_on?
       send_slack_message(user.slack_member_id, "スヌーズ: #{remind.title} ")
-      SnoozeJob.set(wait: remind.snooze_time.minute).perform_later(remind)
+      job = SnoozeJob.set(wait: remind.snooze_time.minute).perform_later(remind)
+      RemindJobMapping.create!(remind_id: remind.id, job_id: job.provider_job_id)
     end
   end
 end

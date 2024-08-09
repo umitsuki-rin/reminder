@@ -1,5 +1,6 @@
 class RemindsController < ApplicationController
   require 'ice_nine'
+  require 'sidekiq/api'
 
   before_action :authenticate_user!
   before_action :set_remind, only: [:show, :edit, :update, :destroy]
@@ -47,6 +48,7 @@ class RemindsController < ApplicationController
     ActiveRecord::Base.transaction do
       @remind.update!(remind_params.merge(start_at: combine_date_and_time(remind_params[:start_at_date], remind_params[:start_at_time])))
     end
+    clear_existing_jobs
     set_reminders
     flash.now[:notice] = t(".success")
   rescue ActiveRecord::RecordInvalid => e
@@ -54,6 +56,7 @@ class RemindsController < ApplicationController
   end
 
   def destroy
+    clear_existing_jobs
     @remind.destroy
     flash.now.notice = t(".success")
   end
@@ -92,13 +95,26 @@ class RemindsController < ApplicationController
           # スヌーズが有効かつスヌーズが未設定の場合
           set_snooze(scheduled_time + @remind.snooze_time.minute) if @remind.snooze_on? && !@snoozed_flag && scheduled_time > current_time
           # リマインド時間が現在より後の場合
-          RemindJob.set(wait_until: scheduled_time).perform_later(@remind, duration) if scheduled_time > current_time
+          if scheduled_time > current_time
+            job = RemindJob.set(wait_until: scheduled_time).perform_later(@remind, duration)
+            RemindJobMapping.create!(remind_id: @remind.id, job_id: job.provider_job_id)
+          end
         end
       end
     end
 
     def set_snooze(exec_time)
-      SnoozeJob.set(wait_until: exec_time).perform_later(@remind)
+      job = SnoozeJob.set(wait_until: exec_time).perform_later(@remind)
+      RemindJobMapping.create!(remind_id: @remind.id, job_id: job.provider_job_id)
       @snoozed_flag = true
+    end
+
+    #
+    # リマインドに紐づくジョブを削除する
+    #
+    def clear_existing_jobs
+      RemindJobMapping.where(remind_id: @remind.id).each do |job_mapping|
+        Sidekiq::ScheduledSet.new.find_job(job_mapping.job_id)&.delete
+      end
     end
 end

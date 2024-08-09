@@ -1,17 +1,17 @@
 = turbo_frame_tag remind do
   = form_with model: remind do |f|
-    .card.my-3
+    .card.my-3 data-controller="reminds"
       .m-3.form.relative.w-5/6.max-w-96
         = f.text_field :title, id: "title", placeholder: "Title", class: "input-field"
         = f.label :title, class: "input-label"
       .grid.grid-cols-2.w-5/6.max-w-96.m-3.gap-2
         .form.relative
-          = f.text_field :start_at_date, id: "start_at_date", placeholder: "StartAtDate", class: "input-field", id: "datepicker", datepicker: "", 'datepicker-format': "yyyy/mm/dd", value: remind.start_at&.to_date, required: true
+          = f.text_field :start_at_date, id: "start_at_date_#{f.object.id}", placeholder: "StartAtDate", class: "input-field", datepicker: "", 'datepicker-format': "yyyy/mm/dd", value: remind.start_at&.to_date, required: true
           = f.label :start_at_date, class: "input-label"
         .form.relative
           .absolute.inset-y-0.end-5.top-4.flex.items-center.pointer-events-none
             i.fa-solid.fa-clock.w-4.h-4.text-gray-500
-          = f.time_field :start_at_time, id: "start_at_time", placeholder: "StartAtTime", class: "input-field", id: "time", type: "time", value: remind.start_at&.strftime("%H:%M"), required: true
+          = f.time_field :start_at_time, id: "start_at_time_#{f.object.id}", placeholder: "StartAtTime", class: "input-field", type: "time", value: remind.start_at&.strftime("%H:%M"), required: true
           = f.label :start_at_time, class: "input-label"
       .m-3.form.relative.w-5/6.max-w-96
         = f.fields_for :reminder_time do |rt|
@@ -21,10 +21,10 @@
               = rt.label flag[:name], class: "text-sm text-gray-500 ms-3", for: flag[:name] do
                 = flag[:label]
       .
-        = f.check_box :snooze_flag, id: "snooze_flag"
+        = f.check_box :snooze_flag, id: "snooze_flag", data: { action: "change->reminds#toggleSnoozeTime", reminds_target: "snoozeFlag" }
         = f.label :snooze_flag, class: "text-gray-500 ms-3", for: "snooze_flag"
       .m-3.form.relative.w-5/6.max-w-96
-        = f.number_field :snooze_time, id: "snooze_time", placeholder: "snooze_time", class: "input-field", min: 1
+        = f.number_field :snooze_time, id: "snooze_time", placeholder: "snooze_time", class: "input-field", min: 1, data: { reminds_target: "snoozeTime" }, disabled: true
         = f.label :snooze_time, class: "input-label"
 
       .my-auto
