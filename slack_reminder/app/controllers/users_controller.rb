@@ -27,6 +27,8 @@ class UsersController < ApplicationController
   end
 
   def update
+    params[:user].delete(:password) if user_params[:password].blank?
+
     ActiveRecord::Base.transaction do
       @user.update!(user_params)
     end

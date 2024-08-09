@@ -3,6 +3,7 @@ class Remind < ApplicationRecord
 
   belongs_to :user
   has_one :reminder_time, dependent: :destroy
+  has_many :remind_job_mappings, dependent: :destroy
   accepts_nested_attributes_for :reminder_time
 
   validates_presence_of :title
