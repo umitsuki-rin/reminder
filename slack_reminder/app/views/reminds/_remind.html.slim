@@ -1,7 +1,7 @@
 = turbo_frame_tag remind do
   .relative.my-2.flex.justify-center class="remind-card#{remind.past_data? ? "-past" : ""}"
     .absolute.flex.flex-col class="left-5 md:left-[-50px]"
-      - if remind&.snooze_time
+      - if remind.snooze_on?
         i.fa-regular.fa-bell.text-dull-blue-200.text-4xl
         .text-sm = "#{remind.snooze_time}分"
     = link_to "", edit_remind_path(remind), class: "absolute w-full h-full left-0"

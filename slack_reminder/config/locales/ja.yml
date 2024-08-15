@@ -12,7 +12,7 @@ ja:
         slack_member_id: SlackチャネルID
         auto_remind_delete_flag: リマインド自動削除
         default_snooze_flag: スヌーズ機能デフォルト設定値
-        default_snooze_time: スヌーズ間隔デフォルト設定値
+        default_snooze_time: スヌーズ間隔デフォルト設定値（分）
       remind:
         title: 件名
         start_at_date: 予定開始日
@@ -223,6 +223,9 @@ ja:
       success: リマインドを更新しました
     destroy:
       success: リマインドを削除しました
+  setting:
+    update:
+      success: ユーザー情報を更新しました
   slack:
     callback:
       success: "「%{title}」のスヌーズは解除されました。"

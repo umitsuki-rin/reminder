@@ -1,0 +1,25 @@
+= form_with model: @user, url: setting_path, method: :post do |f|
+  .card
+    .m-2.form.relative.w-5/6.max-w-96
+      = f.text_field :code, id: "code", placeholder: "Code", class: "input-field"
+      = f.label :code, class: "input-label"
+    .m-2.form.relative.w-5/6.max-w-96
+      = f.text_field :name, id: "name", placeholder: "Name", class: "input-field"
+      = f.label :name, class: "input-label"
+    .m-2.form.relative.w-5/6.max-w-96
+      = f.password_field :password, id: "password", placeholder: "Password", class: "input-field", value: "", autocomplete: "new-password"
+      = f.label :password, class: "input-label"
+    .m-2.form.relative.w-5/6.max-w-96
+      = f.text_field :slack_member_id, id: "slack_member_id", placeholder: "SlackMemberId", class: "input-field"
+      = f.label :slack_member_id, class: "input-label"
+    .
+      = f.check_box :auto_remind_delete_flag, id: "auto_remind_delete_flag"
+      = f.label :auto_remind_delete_flag, class: "text-gray-500 ms-3", for: "auto_remind_delete_flag"
+    .
+      = f.check_box :default_snooze_flag, { id: "default_snooze_flag", checked: f.object.snooze_on? }, :snooze_on, :snooze_off
+      = f.label :default_snooze_flag, class: "text-gray-500 ms-3", for: "default_snooze_flag"
+    .m-3.form.relative.w-5/6.max-w-96
+      = f.number_field :default_snooze_time, id: "default_snooze_time", placeholder: "DefaultSnoozeTime", class: "input-field"
+      = f.label :default_snooze_time, class: "input-label", for: "default_snooze_time"
+
+    = f.submit t("helpers.submit.submit"), class: "btn-success"
