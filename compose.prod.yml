@@ -1,0 +1,30 @@
+services:
+  db:
+    env_file:
+      - db.prod.env
+    ports:
+      - "3306:3306"
+    networks:
+      - network
+  web:
+    build: slack_reminder/
+    volumes:
+      - log-data:/rails/log
+    env_file:
+      - web.prod.env
+    ports:
+      - "4000:3000"
+    networks:
+      - network
+  sidekiq:
+    env_file:
+      - sidekiq.prod.env
+volumes:
+  log-data:
+networks:
+  network:
+    ipam:
+      driver: default
+      config:
+        - subnet: 192.168.1.0/24
+
