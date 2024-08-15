@@ -3,7 +3,7 @@ services:
     env_file:
       - db.prod.env
     ports:
-      - "3306:3306"
+      - "3307:3306"
     networks:
       - network
   web:
