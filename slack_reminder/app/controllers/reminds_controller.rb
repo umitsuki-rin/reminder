@@ -92,10 +92,10 @@ class RemindsController < ApplicationController
       REMIND_TIME_FLAGS.each do |flag, duration|
         if reminder_time.send(flag) == 1
           scheduled_time = @remind.start_at - duration
-          # スヌーズが有効かつスヌーズが未設定の場合
-          set_snooze(scheduled_time + @remind.snooze_time.minute) if @remind.snooze_on? && !@snoozed_flag && scheduled_time > current_time
           # リマインド時間が現在より後の場合
           if scheduled_time > current_time
+            # スヌーズが有効かつスヌーズが未設定の場合
+            set_snooze(scheduled_time + @remind.snooze_time.minute) if @remind.snooze_on? && !@snoozed_flag
             job = RemindJob.set(wait_until: scheduled_time).perform_later(@remind, duration)
             RemindJobMapping.create!(remind_id: @remind.id, job_id: job.provider_job_id)
           end
