@@ -6,16 +6,23 @@ class SlackController < ApplicationController
   include SlackNotifier
 
   def callback
-    event = params[:event]
-    return head :bad_request unless valid_event?(event)
+    case params[:type]
+    when 'url_verification'
+      render plain: params[:challenge]
+    when 'event_callback'
+      event = params[:event]
+      return head :bad_request unless valid_event?(event)
 
-    user = User.find_by(slack_member_id: event[:channel])
-    if user
-      process_user_event(user, event)
+      user = User.find_by(slack_member_id: event[:channel])
+      if user
+        process_user_event(user, event)
+      else
+        send_slack_message(event[:channel], t('errors.messages.user_not_found'))
+      end
+      head :ok
     else
-      send_slack_message(event[:channel], t('errors.messages.user_not_found'))
+      head :bad_request
     end
-    head :ok
   end
 
   private
