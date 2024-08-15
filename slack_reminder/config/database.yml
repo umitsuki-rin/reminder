@@ -51,5 +51,3 @@ test:
 production:
   <<: *default
   database: slack_reminder_production
-  username: slack_reminder
-  password: <%= ENV["SLACK_REMINDER_DATABASE_PASSWORD"] %>

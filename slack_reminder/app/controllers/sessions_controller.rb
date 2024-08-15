@@ -2,16 +2,17 @@ class SessionsController < ApplicationController
   skip_before_action :authenticate_user!, only: [:new, :create]
 
   def new
+    @user = User.new
   end
 
   def create
-    user = authenticate(params[:code], params[:password])
+    user = authenticate(params[:user][:code], params[:user][:password])
     if user
       session[:user_id] = user.id
       flash[:notice] = "ログインしました"
       redirect_to root_path
     else
-      flash.now[:alert] = "メールアドレスまたはパスワードが間違っています"
+      flash.now[:alert] = t("errors.messages.login_failed")
       respond_to do |format|
         format.turbo_stream { render turbo_stream: turbo_stream.update("flash", partial: "flash") }
       end

@@ -132,6 +132,7 @@ ja:
       invalid_action: "無効なアクションです。"
       invalid_subject: "無効な件名です。"
       snooze_already_disabled: "「%{title}」のスヌーズは解除済みです。"
+      login_failed: IDまたはパスワードが間違っています
     template:
       body: 次の項目を確認してください
       header: "%{model}に%{count}個のエラーが発生しました"
@@ -142,8 +143,13 @@ ja:
       create: 登録
       submit: 保存
       update: 更新
+      login: ログイン
     cancel: キャンセル
     delete_confirm: 本当に削除しますか？
+    label:
+      user:
+        code: "ユーザーID"
+        password: "パスワード"
   number:
     currency:
       format:
