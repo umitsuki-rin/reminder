@@ -6,7 +6,7 @@ services:
   redis:
     image: "redis:7.0-alpine"
     volumes:
-      - redis_volume:/var/lib/redis
+      - redis_volume:/data
     command: redis-server --appendonly yes
     ports:
       - "6379:6379"

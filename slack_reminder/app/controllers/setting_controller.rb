@@ -14,8 +14,6 @@ class SettingController < ApplicationController
 
   private
     def user_params
-      logger.debug("~~~~~~~~~")
-      logger.debug(params)
       params.require(:user).permit(:code, :name, :password, :slack_member_id, :auto_remind_delete_flag, :default_snooze_flag, :default_snooze_time)
     end
 
