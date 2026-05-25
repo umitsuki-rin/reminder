@@ -16,6 +16,7 @@ export default class extends Controller {
 
   open() {
     this.sheetTarget.classList.remove("hidden");
+    this._scrollToValue();
   }
 
   close() {
@@ -48,15 +49,17 @@ export default class extends Controller {
   }
 
   _initValue() {
+    setTimeout(() => this._scrollToValue(), 0);
+  }
+
+  _scrollToValue() {
     const val = this.valueTarget.value;
     if (!val) return;
     const [hStr, mStr] = val.split(":");
     const h = parseInt(hStr, 10) || 0;
     const m = parseInt(mStr,  10) || 0;
-    setTimeout(() => {
-      this.hoursColTarget.scrollTop   = h * ITEM_H;
-      this.minutesColTarget.scrollTop = Math.round(m / 5) * ITEM_H;
-    }, 0);
+    this.hoursColTarget.scrollTop   = h * ITEM_H;
+    this.minutesColTarget.scrollTop = Math.round(m / 5) * ITEM_H;
   }
 
   _setupScrollListeners() {
