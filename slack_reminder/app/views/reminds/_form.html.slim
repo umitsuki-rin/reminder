@@ -1,34 +1,139 @@
-= turbo_frame_tag remind do
-  = form_with model: remind do |f|
-    .card.my-3 data-controller="reminds"
-      .m-3.form.relative.w-5/6.max-w-96
-        = f.text_field :title, id: "title", placeholder: "Title", class: "input-field"
-        = f.label :title, class: "input-label"
-      .grid.grid-cols-2.w-5/6.max-w-96.m-3.gap-2
-        .form.relative
-          = f.text_field :start_at_date, id: "start_at_date_#{f.object.id}", placeholder: "StartAtDate", class: "input-field", datepicker: "", 'datepicker-format': "yyyy/mm/dd", value: remind.start_at&.to_date, required: true
-          = f.label :start_at_date, class: "input-label"
-        .form.relative
-          .absolute.inset-y-0.end-5.top-4.flex.items-center.pointer-events-none
-            i.fa-solid.fa-clock.w-4.h-4.text-gray-500
-          = f.time_field :start_at_time, id: "start_at_time_#{f.object.id}", placeholder: "StartAtTime", class: "input-field", type: "time", value: remind.start_at&.strftime("%H:%M"), required: true
-          = f.label :start_at_time, class: "input-label"
-      .m-3.form.relative.w-5/6.max-w-96
+= turbo_frame_tag "remind-drawer" do
+  = form_with model: remind, class: "drawer-form" do |f|
+    - group_locked = remind.group_remind? && !remind.created_by?(current_user)
+    div data-controller="reminds"
+
+      / ── エラー表示 ──────────────────────────────
+      - if remind.errors.any?
+        .mb-4.p-3.bg-red-50.border.border-red-200.rounded-xl.text-sm.text-red-600
+          = remind.errors.full_messages.join(', ')
+
+      / ── グループ予定の制限メッセージ ─────────────
+      - if group_locked
+        .mb-3.p-2.bg-amber-50.border.border-amber-200.rounded-xl.text-xs.text-amber-700
+          i.fa-solid.fa-lock.mr-1
+          | 件名・日時・グループは作成者のみ変更できます
+
+      / ── 件名 ────────────────────────────────────
+      .float-field
+        = f.text_field :title, placeholder: " ", class: "float-input", required: true, disabled: group_locked
+        = f.label :title, class: "float-label"
+
+      / ── メモ ────────────────────────────────────
+      .float-field
+        = f.text_area :memo, placeholder: " ", class: "float-textarea", rows: 2
+        = f.label :memo, class: "float-label"
+
+      / ── 日付・時刻 ──────────────────────────────
+      .grid.grid-cols-2.gap-3.mt-4
+        .float-field style="margin-top:0"
+          = f.text_field :start_at_date, placeholder: " ", class: "float-input", value: (remind.start_at&.strftime("%Y/%m/%d") || Time.zone.today.strftime("%Y/%m/%d")), required: true, autocomplete: "off", disabled: group_locked, data: (group_locked ? {} : { controller: "datepicker" })
+          = f.label :start_at_date, class: "float-label", data: { reminds_target: "startAtDateLabel" }
+        .float-field style="margin-top:0" data-controller=(!group_locked ? "timepicker" : nil)
+          - default_time_value = remind.start_at&.strftime("%H:%M") || (Time.zone.now + 1.hour).strftime("%H:00")
+          input class="float-input" type="text" placeholder=" " value=default_time_value data-timepicker-target=(!group_locked ? "display" : nil) data-action=(!group_locked ? "click->timepicker#open" : nil) disabled=group_locked
+          = f.label :start_at_time, class: "float-label"
+          = f.hidden_field :start_at_time, value: default_time_value, data: (!group_locked ? { timepicker_target: "value" } : {})
+          - unless group_locked
+            .time-picker-dropdown.hidden data-timepicker-target="sheet"
+              .time-picker-drum
+                .drum-fade-top
+                .time-picker-selection-bar
+                .drum-fade-bottom
+                .drum-col data-timepicker-target="hoursCol"
+                .drum-sep = ":"
+                .drum-col data-timepicker-target="minutesCol"
+              .time-picker-footer
+                button.btn-purple type="button" data-action="click->timepicker#close" 完了
+
+      / ── グループ ────────────────────────────────
+      - if @groups.present?
+        .float-field
+          - group_opts = [['（個人）', '']] + @groups.map { |g| [g.name, g.id] }
+          = f.select :group_id, options_for_select(group_opts, remind.group_id), {}, class: "float-select", disabled: group_locked
+          = f.label :group, class: "float-label float-label-up"
+
+      / ══ 繰り返し ════════════════════════════════
+      .form-section
+        .form-section-title 繰り返し
+
+        .float-field style="margin-top:0"
+          - rec_options = [[t('reminds.recurrence.none'), 'none'], [t('reminds.recurrence.daily'), 'daily'], [t('reminds.recurrence.weekly'), 'weekly'], [t('reminds.recurrence.monthly'), 'monthly'], [t('reminds.recurrence.yearly'), 'yearly']]
+          = f.select :recurrence_type, options_for_select(rec_options, remind.recurrence_type), {}, class: "float-select", data: { reminds_target: "recurrenceType", action: "change->reminds#toggleRecurrence" }
+          = f.label :recurrence_type, class: "float-label float-label-up"
+
+        / 毎週: 曜日ボタン
+        div.mt-3 data-reminds-target="weeklySection" class=("hidden" unless remind.recurrence_type == 'weekly')
+          p.text-xs.text-gray-500.mb-2 = t('reminds.recurrence.select_days')
+          input type="hidden" name="remind[recurrence_days_of_week][]" value=""
+          .flex.gap-1.flex-wrap
+            - Remind::DAY_LABELS.each do |day_label, val|
+              - checked = remind.recurrence_days_array.include?(val)
+              - day_cls = val == 0 ? 'peer-checked:text-red-600 peer-checked:border-red-400 peer-checked:bg-red-50' : (val == 6 ? 'peer-checked:text-blue-700 peer-checked:border-blue-500 peer-checked:bg-blue-100' : 'peer-checked:text-purple-700 peer-checked:border-purple-400 peer-checked:bg-purple-50')
+              label.cursor-pointer.select-none
+                input type="checkbox" name="remind[recurrence_days_of_week][]" value="#{val}" class="sr-only peer" checked=(checked || nil)
+                span class="inline-flex items-center justify-center w-9 h-9 rounded-full border-2 border-gray-200 text-gray-400 text-sm transition-colors #{day_cls}" = day_label
+
+        / 毎月: サブモード
+        div.mt-3 data-reminds-target="monthlySection" class=("hidden" unless remind.recurrence_type == 'monthly')
+          .float-field style="margin-top:0"
+            - month_opts = [[t('reminds.recurrence.by_date'), 0], [t('reminds.recurrence.week1'), 1], [t('reminds.recurrence.week2'), 2], [t('reminds.recurrence.week3'), 3], [t('reminds.recurrence.week4'), 4], [t('reminds.recurrence.last_week'), -1]]
+            = f.select :recurrence_week_of_month, options_for_select(month_opts, remind.recurrence_week_of_month.to_i), {}, class: "float-select", data: { reminds_target: "weekOfMonth", action: "change->reminds#toggleMonthlyMode" }
+            = f.label :recurrence_week_of_month, class: "float-label float-label-up"
+          .mt-2.flex.items-center.gap-2 data-reminds-target="monthlyDateSection" class=("hidden" if remind.recurrence_week_of_month.to_i != 0)
+            span.text-sm.text-gray-500 毎月
+            - day_val = remind.recurrence_day_of_month || remind.start_at&.day
+            = f.number_field :recurrence_day_of_month, class: "w-20 drawer-input text-center", min: 1, max: 31, value: day_val
+            span.text-sm.text-gray-500 日
+          .mt-2 data-reminds-target="monthlyNthSection" class=("hidden" if remind.recurrence_week_of_month.to_i == 0)
+            p.text-xs.text-gray-500.mb-2 = t('reminds.recurrence.select_day_of_week')
+            .flex.gap-1.flex-wrap
+              - Remind::DAY_LABELS.each do |day_label, val|
+                - nth_checked = remind.recurrence_days_array.include?(val) && remind.recurrence_week_of_month.to_i != 0
+                - day_cls = val == 0 ? 'peer-checked:text-red-600 peer-checked:border-red-400 peer-checked:bg-red-50' : (val == 6 ? 'peer-checked:text-blue-700 peer-checked:border-blue-500 peer-checked:bg-blue-100' : 'peer-checked:text-purple-700 peer-checked:border-purple-400 peer-checked:bg-purple-50')
+                label.cursor-pointer.select-none
+                  input type="checkbox" name="remind[recurrence_days_of_week][]" value="#{val}" class="sr-only peer" checked=(nth_checked || nil)
+                  span class="inline-flex items-center justify-center w-9 h-9 rounded-full border-2 border-gray-200 text-gray-400 text-sm transition-colors #{day_cls}" = day_label
+
+        / 繰り返し終了日・土日祝除外
+        div.mt-3 data-reminds-target="recurrenceEndSection" class=("hidden" unless remind.recurring?)
+          .float-field style="margin-top:0"
+            = f.text_field :recurrence_end_date, placeholder: " ", class: "float-input", value: remind.recurrence_end_date&.strftime("%Y/%m/%d"), autocomplete: "off", data: { controller: "datepicker" }
+            = f.label :recurrence_end_date, class: "float-label"
+          .flex.items-center.justify-between.mt-4
+            span.text-sm.text-gray-700 = t('activerecord.attributes.remind.recurrence_skip_holidays')
+            .flex.items-center.gap-2
+              = f.check_box :recurrence_skip_holidays, { class: "ios-toggle-input", id: "remind_recurrence_skip_holidays" }
+              label.ios-toggle-track for="remind_recurrence_skip_holidays"
+                span.ios-toggle-thumb
+
+      / ══ 通知タイミング ══════════════════════════
+      .form-section
+        .form-section-title 通知タイミング
         = f.fields_for :reminder_time do |rt|
-          - reminder_flags.each do |flag|
-            .flex.form.items-center
-              = rt.check_box flag[:name], id: flag[:name]
-              = rt.label flag[:name], class: "text-sm text-gray-500 ms-3", for: flag[:name] do
-                = flag[:label]
-      .
+          .flex.flex-wrap.gap-2
+            - reminder_flags.each do |flag|
+              label.cursor-pointer.select-none
+                = rt.check_box flag[:name], class: "sr-only peer"
+                span.notif-pill.peer-checked:bg-purple-600.peer-checked:text-white.peer-checked:border-purple-600 = flag[:label]
+
+      / ══ スヌーズ ════════════════════════════════
+      .form-section
         - default_snooze_time = f.object.snooze_time || current_user.default_snooze_time
         - snooze_flag = f.object.new_record? ? current_user.snooze_on? : f.object.snooze_on?
-        = f.check_box :snooze_flag, { id: "snooze_flag", checked: snooze_flag, data: { action: "change->reminds#toggleSnoozeTime", reminds_target: "snoozeFlag", default_snooze_time: default_snooze_time } }, :snooze_on, :snooze_off
-        = f.label :snooze_flag, class: "text-gray-500 ms-3", for: "snooze_flag"
-      .m-3.form.relative.w-5/6.max-w-96
-        = f.number_field :snooze_time, id: "snooze_time", placeholder: "snooze_time", class: "input-field", min: 1, data: { reminds_target: "snoozeTime" }, disabled: true
-        = f.label :snooze_time, class: "input-label"
+        .flex.items-center.justify-between
+          span.text-sm.font-medium.text-gray-700 スヌーズ通知
+          .flex.items-center
+            = f.check_box :snooze_flag, { class: "ios-toggle-input", id: "remind_snooze_flag", checked: snooze_flag, data: { action: "change->reminds#toggleSnoozeTime", reminds_target: "snoozeFlag", default_snooze_time: default_snooze_time } }, :snooze_on, :snooze_off
+            label.ios-toggle-track for="remind_snooze_flag"
+              span.ios-toggle-thumb
+        div.mt-3 data-reminds-target="snoozeTimeSection" class=("hidden" unless snooze_flag)
+          .float-field style="margin-top:0"
+            = f.number_field :snooze_time, placeholder: " ", class: "float-input", min: 1, data: { reminds_target: "snoozeTime" }, disabled: !snooze_flag
+            label.float-label for="remind_snooze_time" スヌーズ間隔（分）
 
-      .my-auto
-        = f.submit t("helpers.submit.submit"), class: "btn-success"
-        = link_to t("helpers.cancel"), remind, class: "btn-outline-danger"
+      / ── 送信ボタン ──────────────────────────────
+      .flex.gap-3.pt-6.mt-2
+        = f.submit t("helpers.submit.submit"), class: "btn-purple flex-1 justify-center"
+        button.btn-ghost type="button" data-action="click->drawer#close"
+          = t("helpers.cancel")

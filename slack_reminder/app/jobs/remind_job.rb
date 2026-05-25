@@ -5,7 +5,10 @@ class RemindJob < ApplicationJob
 
   def perform(remind, duration)
     user = remind.user
-    time_with_unit = format_duration(duration)
-    send_slack_message(user.slack_member_id, "#{remind.title} が#{time_with_unit}後に開始します。")
+    return if user.slack_member_id.blank?
+    timing = duration == 0 ? "開始時刻になりました" : "#{format_duration(duration)}後に開始します"
+    message = "『#{remind.title}』が#{timing}。"
+    message += "\n#{remind.memo}" if remind.memo.present?
+    send_slack_message(user.slack_member_id, message)
   end
 end

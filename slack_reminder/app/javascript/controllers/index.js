@@ -6,3 +6,15 @@ import { application } from "./application"
 
 import RemindsController from "./reminds_controller"
 application.register("reminds", RemindsController)
+
+import DatepickerController from "./datepicker_controller"
+application.register("datepicker", DatepickerController)
+
+import DrawerController from "./drawer_controller"
+application.register("drawer", DrawerController)
+
+import CalendarController from "./calendar_controller"
+application.register("calendar", CalendarController)
+
+import TimepickerController from "./timepicker_controller"
+application.register("timepicker", TimepickerController)

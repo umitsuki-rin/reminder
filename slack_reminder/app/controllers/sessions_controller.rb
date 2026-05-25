@@ -13,8 +13,10 @@ class SessionsController < ApplicationController
       redirect_to root_path
     else
       flash.now[:alert] = t("errors.messages.login_failed")
+      @user = User.new
       respond_to do |format|
-        format.turbo_stream { render turbo_stream: turbo_stream.update("flash", partial: "flash") }
+        format.turbo_stream { render turbo_stream: turbo_stream.update("flash", partial: "sessions/flash") }
+        format.html { render :new, status: :unprocessable_entity }
       end
     end
   end

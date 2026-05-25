@@ -4,6 +4,7 @@ ja:
     models:
       user: ユーザー
       remind: リマインド
+      group: グループ
     attributes:
       user:
         code: ユーザーID
@@ -19,6 +20,16 @@ ja:
         start_at_time: 予定開始時間
         snooze_flag: スヌーズ
         snooze_time: スヌーズ間隔（分）
+        memo: メモ
+        group: 通知グループ
+        recurrence_type: 繰り返し設定
+        recurrence_end_date: 繰り返し終了日
+        recurrence_day_of_month: 日（何日）
+        recurrence_week_of_month: 週パターン
+        recurrence_day_of_week: 曜日
+        recurrence_skip_holidays: 土日・祝を除く
+      group:
+        name: グループ名
     errors:
       messages:
         record_invalid: 'バリデーションに失敗しました: %{errors}'
@@ -35,7 +46,7 @@ ja:
     - 金
     - 土
     abbr_month_names:
-    - 
+    -
     - 1月
     - 2月
     - 3月
@@ -61,7 +72,7 @@ ja:
       long: "%Y年%m月%d日(%a)"
       short: "%m/%d"
     month_names:
-    - 
+    -
     - 1月
     - 2月
     - 3月
@@ -216,6 +227,7 @@ ja:
       code: ユーザーID
       name: ユーザー名
       slack_member_id: SlackチャネルID
+      user_count: "%{count}人"
     create:
       success: ユーザーを追加しました
     update:
@@ -229,9 +241,49 @@ ja:
       success: リマインドを更新しました
     destroy:
       success: リマインドを削除しました
+    copy:
+      success: リマインドを複写しました
+    bulk_destroy_past:
+      button: "実行済み %{count}件を一括削除"
+      confirm: "実行済みの%{count}件のリマインドを削除しますか？"
+      success: "%{count}件の実行済みリマインドを削除しました"
+    recurrence:
+      none: 繰り返しなし
+      daily: 毎日
+      weekly: 毎週
+      monthly: 毎月
+      yearly: 毎年
+      select_days: 曜日を選択（複数可）
+      select_day_of_week: 曜日を選択
+      monthly_mode: 繰り返しパターン
+      by_date: 日付指定
+      week1: 第1週
+      week2: 第2週
+      week3: 第3週
+      week4: 第4週
+      last_week: 最終週
   setting:
     update:
       success: ユーザー情報を更新しました
+    default_reminder_times_label: 通知タイミングのデフォルト設定
+  groups:
+    index:
+      empty: グループがまだありません
+      member_count: "%{count}人のメンバー"
+    new:
+      title: グループ作成
+    edit:
+      title: グループ編集
+    create:
+      success: グループを作成しました
+    update:
+      success: グループを更新しました
+    destroy:
+      success: グループを削除しました
+    form:
+      members_label: メンバーを選択
   slack:
     callback:
-      success: "「%{title}」のスヌーズは解除されました。"
+      success: "「%{title}」のリマインドを完了しました。スヌーズも停止されました。"
+    receive:
+      stop_snooze_success: "「%{title}」のスヌーズは解除されました。"

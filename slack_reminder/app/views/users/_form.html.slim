@@ -1,19 +1,33 @@
-= turbo_frame_tag user do
-  = form_with model: user do |f|
-    .container.mx-auto.text-center
-      .grid.grid-cols-5.fw-bold.border-t
-        .m-3.form.relative
-          = f.text_field :code, id: "code", placeholder: "Code", class: "input-field"
-          = f.label :code, class: "input-label"
-        .m-3.form.relative
-          = f.text_field :name, id: "name", placeholder: "Name", class: "input-field"
-          = f.label :name, class: "input-label"
-        .m-3.form.relative
-          = f.text_field :slack_member_id, id: "slack_member_id", placeholder: "SlackMemberId", class: "input-field"
-          = f.label :slack_member_id, class: "input-label"
-        .m-3.form.relative
-          = f.password_field :password, id: "password", placeholder: "Password", class: "input-field", value: "", autocomplete: "new-password"
-          = f.label :password, class: "input-label"
-        .my-auto
-          = f.submit t("helpers.submit.submit"), class: "btn-success"
-          = link_to t("helpers.cancel"), user, class: "btn-outline-danger"
+= form_with model: user, class: "drawer-form" do |f|
+  .flex.flex-col.gap-4
+
+    - if flash[:alert]
+      .p-3.bg-red-50.border.border-red-200.rounded-xl.text-sm.text-red-600
+        = flash[:alert]
+
+    .float-field
+      = f.text_field :code, placeholder: " ", class: "float-input", required: true
+      = f.label :code, class: "float-label"
+
+    .float-field
+      = f.text_field :name, placeholder: " ", class: "float-input", required: true
+      = f.label :name, class: "float-label"
+
+    .float-field
+      = f.text_field :slack_member_id, placeholder: " ", class: "float-input"
+      = f.label :slack_member_id, class: "float-label"
+
+    .float-field
+      = f.password_field :password, placeholder: " ", class: "float-input", value: "", autocomplete: "new-password"
+      = f.label :password, class: "float-label"
+
+    .flex.items-center.justify-between.py-1
+      span.text-sm.text-gray-700 管理者権限
+      .flex.items-center
+        = f.check_box :admin, class: "ios-toggle-input", id: "user_admin"
+        label.ios-toggle-track for="user_admin"
+          span.ios-toggle-thumb
+
+    .flex.gap-3.pt-2
+      = f.submit t("helpers.submit.submit"), class: "btn-purple flex-1 justify-center"
+      = link_to t("helpers.cancel"), users_path, class: "btn-ghost"

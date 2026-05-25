@@ -1,7 +1,46 @@
-.container.mx-auto.text-center
-  = link_to new_remind_path, class: "w-2/5 btn-primary bg-dull-blue-200 hover:bg-dull-blue-100", data: { turbo_frame: dom_id(Remind.new) } do
-    i.fa-solid.fa-circle-plus.text-white.text-3xl
-.container.mt-3.mx-auto.text-center
-  #reminds
-    = turbo_frame_tag Remind.new
+/ ── カレンダーストリップ ───────────────────────────
+.calendar-strip data-controller="calendar"
+  .flex.items-center.px-6.pt-3.pb-0
+    div.flex.items-center data-calendar-target="monthLabel"
+  .overflow-x-auto.scrollbar-hide data-calendar-target="scroll" style="scroll-snap-type: x mandatory;"
+    .flex.gap-2.px-6.py-3 data-calendar-target="strip"
+      .flex-shrink-0.w-4.h-1 data-calendar-target="sentinel"
+
+/ ── リマインド一覧 ────────────────────────────────
+.reminds-list data-calendar-target="remindList"
+  - past_count = @reminds.count(&:past_data?)
+  .flex.items-center.justify-end.px-5.py-2.gap-2
+    / 実行済み一括削除
+    - if past_count > 0
+      = button_to bulk_destroy_past_reminds_path, method: :delete, data: { turbo_confirm: t('reminds.bulk_destroy_past.confirm', count: past_count) }, class: "text-xs text-red-400 hover:text-red-500 flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-red-50 transition-colors" do
+        i.fa-solid.fa-trash-can
+        = t('reminds.bulk_destroy_past.button', count: past_count)
+    / ソートボタン（日付・登録：クリックで昇降順トグル）
+    - date_next = @sort == "date_desc" ? "date_asc" : "date_desc"
+    - date_active = @sort.start_with?("date")
+    - date_icon = @sort == "date_asc" ? "fa-caret-up" : "fa-caret-down"
+    = link_to root_path(sort: date_next), class: "text-xs px-2.5 py-1 rounded-lg flex items-center gap-1 transition-colors #{date_active ? 'bg-purple-100 text-purple-700 font-semibold' : 'text-gray-400 hover:bg-gray-100'}"
+      | 日付
+      i class="fa-solid #{date_icon} text-[10px]"
+    - created_next = @sort == "created_desc" ? "created_asc" : "created_desc"
+    - created_active = @sort.start_with?("created")
+    - created_icon = @sort == "created_asc" ? "fa-caret-up" : "fa-caret-down"
+    = link_to root_path(sort: created_next), class: "text-xs px-2.5 py-1 rounded-lg flex items-center gap-1 transition-colors #{created_active ? 'bg-purple-100 text-purple-700 font-semibold' : 'text-gray-400 hover:bg-gray-100'}"
+      | 登録
+      i class="fa-solid #{created_icon} text-[10px]"
+  - if @reminds.empty?
+    .empty-state
+      i.fa-regular.fa-calendar-check.text-6xl.mb-4
+      p 予定がありません
+      button.btn-purple.mt-4 data-action="click->drawer#navigate" data-url=new_remind_path
+        i.fa-solid.fa-plus
+        | 最初の予定を追加
+  - else
+    / テーブルヘッダー
+    div class="flex items-center gap-3 px-5 py-2 text-[10px] font-semibold text-gray-400 uppercase tracking-wider border-b border-gray-100"
+      .w-5
+      .flex-1
+      .w-28.text-center 日時
+      .w-52.text-center 繰り返し
+      .w-16
     = render @reminds

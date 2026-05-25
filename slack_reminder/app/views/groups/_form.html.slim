@@ -1,0 +1,24 @@
+= turbo_frame_tag "remind-drawer" do
+  span.hidden data-drawer-title=(group.new_record? ? "グループ追加" : "グループ編集")
+
+  = form_with model: group, class: "drawer-form" do |f|
+
+    .form-section style="margin-top:0; border-top:none; padding-top:0"
+      .form-section-title グループ名
+      .float-field
+        = f.text_field :name, placeholder: " ", class: "float-input"
+        = f.label :name, class: "float-label"
+
+    .form-section
+      .form-section-title メンバー
+      .flex.flex-col.gap-1.mt-1
+        - @all_users.each do |user|
+          label.flex.items-center.gap-3.px-3.py-2.rounded-xl.cursor-pointer.hover:bg-gray-50.transition-colors
+            input.sr-only.peer type="checkbox" name="group[member_ids][]" value="#{user.id}" id="member_#{user.id}" checked=(@group.users.include?(user) ? 'checked' : nil)
+            span.w-5.h-5.rounded-md.border-2.border-gray-300.flex.items-center.justify-center.flex-shrink-0.transition-all.peer-checked:bg-purple-600.peer-checked:border-purple-600
+              i.fa-solid.fa-check.text-white.text-xs
+            span.text-sm.text-gray-700 = user.name
+
+    .flex.gap-3.pt-6.mt-2
+      = f.submit t('helpers.submit.submit'), class: "btn-purple flex-1 justify-center"
+      = link_to t('helpers.cancel'), groups_path, class: "btn-ghost"

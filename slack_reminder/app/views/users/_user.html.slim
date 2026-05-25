@@ -1,11 +1,12 @@
-= turbo_frame_tag user do
-  .grid.grid-cols-5.fw-bold.border-t.relative
-    = link_to "", edit_user_path(user), class: "absolute w-full h-full"
-    .py-3 = user.code
-    .py-3 = user.name
-    .py-3 = user.slack_member_id
-    .py-3
-    .relative.mx-auto
-      .absolute.flex.items-center.h-full
-        = button_to user_path(user), method: :delete, data: { turbo_confirm: t("helpers.delete_confirm") }, class: "py-3 px-4 inline-flex items-center gap-x-2 text-sm font-medium rounded-lg border border-transparent bg-red-500 text-white hover:bg-red-600 focus:outline-none focus:bg-red-600 disabled:opacity-50 disabled:pointer-events-none" do
-          i.fa-solid.fa-trash
+.flex.items-center.gap-3.px-4.py-3.bg-gray-50.rounded-2xl.border.border-gray-100
+  .flex-1.min-w-0
+    .flex.items-center.gap-2
+      span.text-sm.font-semibold.text-gray-800 = user.name
+      - if user.admin?
+        span.text-xs.px-2.py-0.5.bg-purple-50.text-purple-700.rounded-full 管理者
+    .text-xs.text-gray-400.mt-0.5 = user.code
+  .flex.items-center.gap-1
+    = link_to edit_user_path(user), class: "card-action-btn"
+      i.fa-solid.fa-pen.text-xs
+    = button_to user_path(user), method: :delete, data: { turbo_confirm: t("helpers.delete_confirm") }, class: "card-action-btn card-action-btn-danger"
+      i.fa-solid.fa-trash.text-xs

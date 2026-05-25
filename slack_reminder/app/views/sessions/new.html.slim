@@ -1,9 +1,15 @@
 = form_with model: @user, url: login_path, method: :post do |f|
-  .card
-    .m-2.form.relative.w-5/6.max-w-96
+  .card.gap-4.py-10 style="width: 420px; max-width: 90vw;"
+    .flex.flex-col.items-center.gap-1.mb-2
+      = image_tag "logo.png", style: "width: 70px;"
+      h1.text-lg.font-bold.text-gray-800 SlackReminder
+    .form.relative style="width: 85%;"
       = f.text_field :code, id: "code", placeholder: "Name", class: "input-field"
       = f.label :code, class: "input-label"
-    .m-2.form.relative.w-5/6.max-w-96
+    .form.relative style="width: 85%;"
       = f.password_field :password, id: "password", placeholder: "Password", class: "input-field"
       = f.label :password, class: "input-label"
-    = f.submit t("helpers.submit.login"), class: "btn-success"
+    #flash
+      - if flash[:alert]
+        p.text-sm.text-red-500.text-center = flash[:alert]
+    = f.submit t("helpers.submit.login"), class: "btn-success justify-center", style: "width: 85%;"

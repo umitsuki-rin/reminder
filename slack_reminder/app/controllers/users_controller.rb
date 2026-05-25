@@ -1,9 +1,10 @@
 class UsersController < ApplicationController
   before_action :authenticate_user!
+  before_action :require_admin!, except: [:setting]
   before_action :set_user, only: [:show, :edit, :update, :destroy]
 
   def index
-    @users = User.all
+    @users = User.all.order(:name)
   end
 
   def show
@@ -15,12 +16,11 @@ class UsersController < ApplicationController
 
   def create
     @user = User.new(user_params)
-    ActiveRecord::Base.transaction do
-      @user.save!
-    end
-    flash.now[:notice] = t(".success")
+    @user.save!
+    redirect_to users_path, notice: t('.success')
   rescue ActiveRecord::RecordInvalid => e
-    record_invalid_handler(e)
+    flash.now[:alert] = e.record.errors.full_messages.join(', ')
+    render :new, status: :unprocessable_entity
   end
 
   def edit
@@ -28,18 +28,16 @@ class UsersController < ApplicationController
 
   def update
     params[:user].delete(:password) if user_params[:password].blank?
-
-    ActiveRecord::Base.transaction do
-      @user.update!(user_params)
-    end
-    flash.now[:notice] = t(".success")
+    @user.update!(user_params)
+    redirect_to users_path, notice: t('.success')
   rescue ActiveRecord::RecordInvalid => e
-    record_invalid_handler(e)
+    flash.now[:alert] = e.record.errors.full_messages.join(', ')
+    render :edit, status: :unprocessable_entity
   end
 
   def destroy
     @user.destroy
-    flash.now.notice = t(".success")
+    redirect_to users_path, notice: t('.success')
   end
 
   def setting
@@ -47,11 +45,16 @@ class UsersController < ApplicationController
   end
 
   private
-    def set_user
-      @user = User.find(params[:id])
-    end
 
-    def user_params
-      params.require(:user).permit(:code, :name, :password, :password_digest, :slack_member_id)
-    end
+  def set_user
+    @user = User.find(params[:id])
+  end
+
+  def user_params
+    params.require(:user).permit(:code, :name, :password, :password_digest, :slack_member_id, :admin)
+  end
+
+  def require_admin!
+    redirect_to root_path unless current_user&.admin?
+  end
 end

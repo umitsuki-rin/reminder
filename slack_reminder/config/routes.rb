@@ -3,20 +3,20 @@ Rails.application.routes.draw do
   mount Sidekiq::Web => '/sidekiq'
   post '/slack/callback', to: 'slack#callback'
   post '/slack/receive', to: 'slack#receive'
-  # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
-  # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
-  # Can be used by load balancers and uptime monitors to verify that the app is live.
-  get "login", to: "sessions#new"
-  post "login", to: "sessions#create"
+  get  "login",   to: "sessions#new"
+  post "login",   to: "sessions#create"
   delete "logout", to: "sessions#destroy"
-  get "setting", to: "setting#edit"
+  get  "setting", to: "setting#edit"
   post "setting", to: "setting#update"
 
   root "reminds#index"
   resources :users
-  resources :reminds
-
-  # Defines the root path route ("/")
-  # root "posts#index"
+  resources :reminds do
+    get    :calendar,          on: :collection
+    post   :copy,              on: :member
+    delete :bulk_destroy_past, on: :collection
+  end
+  resources :groups
+  resources :holidays, only: [:index]
 end

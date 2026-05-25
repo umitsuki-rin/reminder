@@ -2,12 +2,15 @@ class SnoozeJob < ApplicationJob
   queue_as :default
   include SlackNotifier
 
-  def perform(remind)
+  def perform(remind, user_id = nil)
+    return unless remind.snooze_on?
+
     user = remind.user
-    if remind.snooze_on?
-      send_slack_message(user.slack_member_id, "スヌーズ: #{remind.title} ")
-      job = SnoozeJob.set(wait: remind.snooze_time.minute).perform_later(remind)
-      RemindJobMapping.create!(remind_id: remind.id, job_id: job.provider_job_id)
-    end
+    return if user.slack_member_id.blank?
+
+    send_snooze_message(user.slack_member_id, remind.title, remind.id)
+
+    job = SnoozeJob.set(wait: remind.snooze_time.minutes).perform_later(remind, user.id)
+    RemindJobMapping.create!(remind_id: remind.id, job_id: job.provider_job_id, job_type: 'snooze', user_id: user.id)
   end
 end

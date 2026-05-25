@@ -1,12 +1,34 @@
-= turbo_frame_tag remind do
-  .relative.my-2.flex.justify-center class="remind-card#{remind.past_data? ? "-past" : ""}"
-    .absolute.flex.flex-col class="left-5 md:left-[-50px]"
-      - if remind.snooze_on?
-        i.fa-regular.fa-bell.text-dull-blue-200.text-4xl
-        .text-sm = "#{remind.snooze_time}分"
-    = link_to "", edit_remind_path(remind), class: "absolute w-full h-full left-0"
-    .text-2xl.break-all.text-start.p-1 = remind.title
-    = remind.start_at.strftime('%Y年 %m月%d日 %H:%M～')
-    .absolute.right-0.mx-5
-      = button_to remind_path(remind), method: :delete, class: "rounded-full p-4 inline-flex border border-transparent bg-red-500 hover:bg-red-600 text-2xl" do
-        i.fa-solid.fa-trash.text-white
+div id="remind_#{remind.id}" data-remind-date=remind.start_at.to_date.to_s
+  div class=(remind.past_data? ? "remind-row remind-row-past group" : "remind-row group") data-action="click->drawer#navigate" data-url=edit_remind_path(remind)
+    / Col1: スヌーズアイコン
+    .remind-col-icon
+      i.fa-regular.fa-bell class=(remind.snooze_on? ? "text-purple-400" : "text-gray-200")
+
+    / Col2: タイトル + メモ
+    .remind-col-title
+      .text-sm.font-semibold.text-gray-800.truncate title=remind.title = remind.title
+      - if remind.memo.present?
+        .text-xs.text-gray-400.truncate = remind.memo.truncate(20)
+
+    / Col3: 日時
+    .remind-col-date = remind.start_at.strftime('%m/%d %H:%M')
+
+    / Col4: 繰り返し
+    .remind-col-rec
+      - if remind.recurring?
+        - if remind.recurrence_type == 'weekly'
+          .flex.gap-0.5
+            - Remind::DAY_LABELS.each do |label, val|
+              - active = remind.recurrence_days_array.include?(val)
+              - day_cls = active ? "bg-purple-600 text-white border-purple-600" : "text-purple-300 border-purple-200"
+              span class="inline-flex items-center justify-center w-5 h-5 rounded-full border text-[9px] font-bold #{day_cls}" = label
+        - else
+          span.text-xs.text-gray-400.whitespace-nowrap = remind.recurrence_label
+
+    / Col5: アクション（伝播停止付き）
+    .remind-col-acts
+      button.card-action-btn type="button" data-action="click->drawer#stopPropagation click->drawer#navigate" data-url=new_remind_path(copy_from: remind.id)
+        i.fa-solid.fa-copy.text-xs
+      span onclick="event.stopPropagation()"
+        = button_to remind_path(remind), method: :delete, class: "card-action-btn card-action-btn-danger"
+          i.fa-solid.fa-trash.text-xs

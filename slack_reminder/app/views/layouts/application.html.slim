@@ -1,26 +1,51 @@
 doctype html
 html
   head
-    title
-      | SlackReminder
+    title SlackReminder
+    link[rel="preconnect" href="https://fonts.googleapis.com"]
+    link[rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"]
+    link[rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=M+PLUS+1:wght@400;500;700&display=swap"]
     link[rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"]
     meta[name="viewport" content="width=device-width,initial-scale=1"]
     = csrf_meta_tags
     = csp_meta_tag
     = stylesheet_link_tag "application", "data-turbo-track": "reload"
     = javascript_include_tag "application", "data-turbo-track": "reload", type: "module"
-    script src="../path/to/flowbite/dist/flowbite.min.js"
   body
-    header.navbar.sticky.top-0.flex.justify-between.items-center.px-4.bg-white.shadow class="z-50"
-      = link_to image_tag("title_logo.png", width: 170), root_path
+    #app data-controller="drawer"
       - if current_user
-        #icons
-          = link_to setting_path, class: "btn btn-ghost inline-block text-primary md:m-3 m-2" do
-            .-mb-1.text-gray-500
-              i.fa-solid.fa-gear.text-4xl
-          = link_to logout_path, data: { turbo_method: :delete }, class: "btn btn-ghost inline-block text-primary md:m-3 m-2" do
-            .-mb-1.text-red-600
-              i.fa-solid.fa-right-from-bracket.text-4xl
-    .my-4
-      = render "flash"
-    = yield
+        / ── サイドバー（フロー内、fixed 廃止）──────────
+        aside.sidebar
+          = link_to root_path, class: "sidebar-logo"
+            = image_tag "logo.png"
+          button.sidebar-add title="新規追加" data-action="click->drawer#navigate" data-url=new_remind_path
+            i.fa-solid.fa-plus
+          nav.sidebar-nav
+            = link_to root_path, class: "sidebar-link #{controller_name == 'reminds' ? 'active' : ''}", title: "リマインド"
+              i.fa-solid.fa-house
+            button.sidebar-link title="グループ" data-action="click->drawer#navigate" data-url=groups_path
+              i.fa-solid.fa-users
+          .sidebar-bottom
+            - if current_user.admin?
+              button.sidebar-link title="ユーザー管理" data-action="click->drawer#navigate" data-url=users_path
+                i.fa-solid.fa-users-gear
+            button.sidebar-link title="設定" data-action="click->drawer#navigate" data-url=setting_path
+              i.fa-solid.fa-gear
+            = link_to logout_path, data: { turbo_method: :delete }, class: "sidebar-link sidebar-link-danger", title: "ログアウト"
+              i.fa-solid.fa-right-from-bracket
+
+      / ── メインコンテンツ ──────────────────────────
+      .app-main class=("no-sidebar" unless current_user)
+        = yield
+
+      / ── ドロワー（左から）────────────────────────
+      - if current_user
+        .drawer-overlay.hidden data-drawer-target="wrapper"
+          .drawer-backdrop data-drawer-target="overlay" data-action="click->drawer#close"
+          .drawer-panel data-drawer-target="panel"
+            .drawer-header
+              h2.font-semibold.text-gray-800 data-drawer-target="title" リマインド
+              button.drawer-close data-action="click->drawer#close"
+                i.fa-solid.fa-xmark
+            .drawer-body
+              = turbo_frame_tag "remind-drawer", data: { "drawer-target": "frame" }

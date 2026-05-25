@@ -1,25 +1,63 @@
-= form_with model: @user, url: setting_path, method: :post do |f|
-  .card
-    .m-2.form.relative.w-5/6.max-w-96
-      = f.text_field :code, id: "code", placeholder: "Code", class: "input-field"
-      = f.label :code, class: "input-label"
-    .m-2.form.relative.w-5/6.max-w-96
-      = f.text_field :name, id: "name", placeholder: "Name", class: "input-field"
-      = f.label :name, class: "input-label"
-    .m-2.form.relative.w-5/6.max-w-96
-      = f.password_field :password, id: "password", placeholder: "Password", class: "input-field", value: "", autocomplete: "new-password"
-      = f.label :password, class: "input-label"
-    .m-2.form.relative.w-5/6.max-w-96
-      = f.text_field :slack_member_id, id: "slack_member_id", placeholder: "SlackMemberId", class: "input-field"
-      = f.label :slack_member_id, class: "input-label"
-    .
-      = f.check_box :auto_remind_delete_flag, id: "auto_remind_delete_flag"
-      = f.label :auto_remind_delete_flag, class: "text-gray-500 ms-3", for: "auto_remind_delete_flag"
-    .
-      = f.check_box :default_snooze_flag, { id: "default_snooze_flag", checked: f.object.snooze_on? }, :snooze_on, :snooze_off
-      = f.label :default_snooze_flag, class: "text-gray-500 ms-3", for: "default_snooze_flag"
-    .m-3.form.relative.w-5/6.max-w-96
-      = f.number_field :default_snooze_time, id: "default_snooze_time", placeholder: "DefaultSnoozeTime", class: "input-field"
-      = f.label :default_snooze_time, class: "input-label", for: "default_snooze_time"
+= turbo_frame_tag "remind-drawer" do
+  span.hidden data-drawer-title="設定"
 
-    = f.submit t("helpers.submit.submit"), class: "btn-success"
+  = form_with model: @user, url: setting_path, method: :post, class: "drawer-form" do |f|
+
+    .form-section style="margin-top:0; border-top:none; padding-top:0"
+      .form-section-title アカウント
+
+      .float-field
+        = f.text_field :code, placeholder: " ", class: "float-input", autocomplete: "off"
+        = f.label :code, class: "float-label"
+
+      .float-field
+        = f.text_field :name, placeholder: " ", class: "float-input"
+        = f.label :name, class: "float-label"
+
+      .float-field
+        = f.password_field :password, placeholder: " ", class: "float-input", value: "", autocomplete: "new-password"
+        = f.label :password, class: "float-label"
+
+      .float-field
+        = f.text_field :slack_member_id, placeholder: " ", class: "float-input"
+        = f.label :slack_member_id, class: "float-label"
+
+    .form-section
+      .form-section-title スヌーズ
+
+      .flex.items-center.justify-between
+        span.text-sm.text-gray-700 スヌーズ通知
+        .flex.items-center
+          = f.check_box :default_snooze_flag, { class: "ios-toggle-input", id: "default_snooze_flag", checked: f.object.snooze_on? }, :snooze_on, :snooze_off
+          label.ios-toggle-track for="default_snooze_flag"
+            span.ios-toggle-thumb
+
+      .float-field
+        = f.number_field :default_snooze_time, placeholder: " ", class: "float-input", min: 1
+        = f.label :default_snooze_time, class: "float-label"
+
+    .form-section
+      .form-section-title 通知タイミング（デフォルト）
+      .flex.flex-wrap.gap-2.mt-1
+        - reminder_flags.each do |flag|
+          - default_flag = :"default_#{flag[:name]}"
+          label.cursor-pointer.select-none
+            = f.check_box default_flag, { id: default_flag.to_s, class: "sr-only peer" }
+            span.notif-pill.peer-checked:bg-purple-600.peer-checked:text-white.peer-checked:border-purple-600 = flag[:label]
+
+    .form-section
+      .form-section-title その他
+      .flex.items-center.justify-between.mb-3
+        span.text-sm.text-gray-700 並び順（初期表示）
+        = f.select :default_sort, [["通知予定 近い順", "date_asc"], ["通知予定 遠い順", "date_desc"], ["登録日 新しい順", "created_desc"], ["登録日 古い順", "created_asc"]], {}, class: "text-sm border border-gray-200 rounded-lg px-2 py-1 text-gray-700 focus:outline-none focus:ring-2 focus:ring-purple-300"
+      .flex.items-center.justify-between
+        span.text-sm.text-gray-700 リマインド自動削除
+        .flex.items-center
+          = f.check_box :auto_remind_delete_flag, { class: "ios-toggle-input", id: "auto_remind_delete_flag" }
+          label.ios-toggle-track for="auto_remind_delete_flag"
+            span.ios-toggle-thumb
+
+    .flex.gap-3.pt-6.mt-2
+      = f.submit t("helpers.submit.submit"), class: "btn-purple flex-1 justify-center"
+      button.btn-ghost type="button" data-action="click->drawer#close"
+        = t("helpers.cancel")

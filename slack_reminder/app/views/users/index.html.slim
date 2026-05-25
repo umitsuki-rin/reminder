@@ -1,12 +1,17 @@
-.container.mx-auto.text-center
-  = link_to new_user_path, class: "w-3/4 btn-primary", data: { turbo_frame: dom_id(User.new) } do
-    = t("helpers.submit.create")
-.container.mt-3.mx-auto.text-center
-  .grid.grid-cols-5.fw-bold.border-t
-    .py-2 = t(".code")
-    .py-2 = t(".name")
-    .py-2 = t(".slack_member_id")
-    .
-  #users
-    = turbo_frame_tag User.new
-    = render @users
+= turbo_frame_tag "remind-drawer" do
+  span.hidden data-drawer-title="ユーザー管理"
+
+  .drawer-form
+    .flex.items-center.justify-between.mb-4
+      span.text-sm.text-gray-500
+        = t('.user_count', count: @users.size) if @users.any?
+      = link_to new_user_path, class: "btn-purple text-xs px-3 py-1.5"
+        i.fa-solid.fa-plus
+        | 新規追加
+
+    - if @users.empty?
+      .empty-state.py-16
+        p ユーザーがいません
+    - else
+      .flex.flex-col.gap-2
+        = render @users

@@ -1,0 +1,30 @@
+= turbo_frame_tag "remind-drawer" do
+  span.hidden data-drawer-title="グループ"
+
+  .drawer-form
+    .flex.items-center.justify-between.mb-4
+      span.text-sm.text-gray-500
+        = t('.member_count', count: @groups.size) if @groups.any?
+      = link_to new_group_path, class: "btn-purple text-xs px-3 py-1.5"
+        i.fa-solid.fa-plus
+        | 新規追加
+
+    - if @groups.empty?
+      .empty-state.py-16
+        = image_tag "nothing_group.png", style: "opacity: 0.5; width: 140px; margin-bottom: 0.75rem;", alt: ""
+        p グループがありません
+    - else
+      .flex.flex-col.gap-2
+        - @groups.each do |group|
+          .flex.items-center.gap-3.px-4.py-3.bg-gray-50.rounded-2xl.border.border-gray-100
+            .flex-1.min-w-0
+              .text-sm.font-semibold.text-gray-800 = group.name
+              .flex.flex-wrap.gap-1.mt-1
+                - group.users.each do |u|
+                  span.text-xs.px-2.py-0.5.bg-purple-50.text-purple-700.rounded-full = u.name
+            .flex.items-center.gap-1
+              = link_to edit_group_path(group), class: "card-action-btn"
+                i.fa-solid.fa-pen.text-xs
+              - if group.owner_id == current_user.id
+                = button_to group_path(group), method: :delete, data: { turbo_confirm: t('helpers.delete_confirm') }, class: "card-action-btn card-action-btn-danger"
+                  i.fa-solid.fa-trash.text-xs
