@@ -3,6 +3,7 @@ require 'slack-ruby-client'
 class SlackController < ApplicationController
   skip_before_action :verify_authenticity_token
   skip_before_action :authenticate_user!, only: [:callback, :receive]
+  before_action :verify_slack_signature, only: [:callback, :receive]
   include SlackNotifier
 
   def callback
@@ -42,6 +43,26 @@ class SlackController < ApplicationController
   end
 
   private
+
+  def verify_slack_signature
+    return unless Rails.env.production?
+
+    timestamp = request.headers['X-Slack-Request-Timestamp'].to_s
+    slack_sig = request.headers['X-Slack-Signature'].to_s
+
+    # リプレイ攻撃対策: 5分以上前のリクエストを拒否
+    if timestamp.blank? || (Time.now.to_i - timestamp.to_i).abs > 300
+      return head :unauthorized
+    end
+
+    signing_secret = ENV['SLACK_SIGNING_SECRET'].to_s
+    sig_basestring = "v0:#{timestamp}:#{request.raw_post}"
+    expected = "v0=" + OpenSSL::HMAC.hexdigest("SHA256", signing_secret, sig_basestring)
+
+    unless ActiveSupport::SecurityUtils.secure_compare(expected, slack_sig)
+      head :unauthorized
+    end
+  end
 
   def valid_event?(event)
     event[:type] == 'message' && !event[:subtype] && event[:user] != ENV['SLACK_BOT_USER_ID']

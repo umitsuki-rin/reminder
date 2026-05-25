@@ -2,7 +2,7 @@ Rails.application.routes.draw do
   require 'sidekiq/web'
   mount Sidekiq::Web => '/sidekiq'
   post '/slack/callback', to: 'slack#callback'
-  post '/slack/receive', to: 'slack#receive'
+  post '/slack/receive',  to: 'slack#receive'
 
   get  "login",   to: "sessions#new"
   post "login",   to: "sessions#create"
