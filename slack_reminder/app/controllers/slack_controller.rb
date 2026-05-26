@@ -104,16 +104,24 @@ class SlackController < ApplicationController
 
     slack_user_id = payload.dig('user', 'id')
     user = User.find_by(slack_member_id: slack_user_id)
-    return unless user
+    unless user
+      Rails.logger.warn "[SlackController] user not found: slack_member_id=#{slack_user_id}"
+      return
+    end
 
     case action['action_id']
     when 'stop_snooze'
       remind_id = action['value']
       remind = Remind.find_by(id: remind_id)
-      return unless remind
-      return unless remind.target_users.include?(user) || remind.user == user
+      unless remind
+        Rails.logger.warn "[SlackController] remind not found: id=#{remind_id}"
+        return
+      end
+      unless remind.target_users.include?(user) || remind.user == user
+        Rails.logger.warn "[SlackController] unauthorized: user_id=#{user.id} remind_id=#{remind_id} owner_id=#{remind.user_id}"
+        return
+      end
 
-      # このユーザーのスヌーズジョブのみキャンセル
       remind.remind_job_mappings.where(user_id: user.id).each do |m|
         Sidekiq::ScheduledSet.new.find_job(m.job_id)&.delete
       end
