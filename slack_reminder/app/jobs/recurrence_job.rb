@@ -13,7 +13,12 @@ class RecurrenceJob < ApplicationJob
       return
     end
 
-    RemindScheduler.clear(remind)
+    # snoozeジョブは現在の発生分が終わるまで残す
+    remind.remind_job_mappings.where(job_type: %w[remind recurrence]).each do |m|
+      Sidekiq::ScheduledSet.new.find_job(m.job_id)&.delete
+    end
+    remind.remind_job_mappings.where(job_type: %w[remind recurrence]).delete_all
+
     remind.update!(start_at: next_start)
     remind.reload
     RemindScheduler.schedule(remind)

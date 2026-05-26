@@ -65,7 +65,9 @@ module RemindScheduler
       RemindJobMapping.create!(remind_id: remind.id, job_id: job.provider_job_id, job_type: 'remind')
     end
 
-    if remind.snooze_on? && first_scheduled_time
+    # 既存のsnoozeジョブがある場合は追加しない（繰り返し時に前回分が継続中の場合）
+    if remind.snooze_on? && first_scheduled_time &&
+       !remind.remind_job_mappings.where(job_type: 'snooze').exists?
       snooze_time = first_scheduled_time + remind.snooze_time.minutes
       user = remind.user
       if user.slack_member_id.present?
