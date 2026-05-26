@@ -102,10 +102,10 @@ class SlackController < ApplicationController
     action = payload['actions']&.first
     return unless action
 
-    slack_user_id = payload.dig('user', 'id')
-    user = User.find_by(slack_member_id: slack_user_id)
+    slack_channel_id = payload.dig('channel', 'id')
+    user = User.find_by(slack_member_id: slack_channel_id)
     unless user
-      Rails.logger.warn "[SlackController] user not found: slack_member_id=#{slack_user_id}"
+      Rails.logger.warn "[SlackController] user not found: slack_member_id=#{slack_channel_id}"
       return
     end
 
