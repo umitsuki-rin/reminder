@@ -65,19 +65,14 @@ module RemindScheduler
       RemindJobMapping.create!(remind_id: remind.id, job_id: job.provider_job_id, job_type: 'remind')
     end
 
-    # 今回の発生分のsnoozeジョブがまだない場合のみ追加
-    # DBのmappingではなくSidekiqの実ジョブで判定（古いmappingが残っていても誤検知しない）
+    # アクティブなsnoozeジョブがない場合のみ新規登録
+    # Sidekiqの実ジョブ存在で判定（発火済みmappingが残っていても誤検知しない）
     if remind.snooze_on? && first_scheduled_time
-      has_snooze_for_this_occurrence = remind.remind_job_mappings.where(job_type: 'snooze').any? do |m|
-        job = Sidekiq::ScheduledSet.new.find_job(m.job_id)
-        job.present? && Time.zone.at(job.at) >= first_scheduled_time
+      has_active_snooze = remind.remind_job_mappings.where(job_type: 'snooze').any? do |m|
+        Sidekiq::ScheduledSet.new.find_job(m.job_id).present?
       end
 
-      unless has_snooze_for_this_occurrence
-        # 前回発生分の古いsnoozeジョブをクリア
-        remind.remind_job_mappings.where(job_type: 'snooze').each do |m|
-          Sidekiq::ScheduledSet.new.find_job(m.job_id)&.delete
-        end
+      unless has_active_snooze
         remind.remind_job_mappings.where(job_type: 'snooze').delete_all
 
         snooze_time = first_scheduled_time + remind.snooze_time.minutes
