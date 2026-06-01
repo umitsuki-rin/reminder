@@ -10,6 +10,7 @@ class SnoozeJob < ApplicationJob
 
     send_snooze_message(user.slack_member_id, remind.title, remind.id)
 
+    remind.remind_job_mappings.where(job_type: 'snooze', user_id: user.id).delete_all
     job = SnoozeJob.set(wait: remind.snooze_time.minutes).perform_later(remind, user.id)
     RemindJobMapping.create!(remind_id: remind.id, job_id: job.provider_job_id, job_type: 'snooze', user_id: user.id)
   end
