@@ -65,14 +65,27 @@ module RemindScheduler
       RemindJobMapping.create!(remind_id: remind.id, job_id: job.provider_job_id, job_type: 'remind')
     end
 
-    # 既存のsnoozeジョブがある場合は追加しない（繰り返し時に前回分が継続中の場合）
-    if remind.snooze_on? && first_scheduled_time &&
-       !remind.remind_job_mappings.where(job_type: 'snooze').exists?
-      snooze_time = first_scheduled_time + remind.snooze_time.minutes
-      user = remind.user
-      if user.slack_member_id.present?
-        job = SnoozeJob.set(wait_until: snooze_time).perform_later(remind, user.id)
-        RemindJobMapping.create!(remind_id: remind.id, job_id: job.provider_job_id, job_type: 'snooze', user_id: user.id)
+    # 今回の発生分のsnoozeジョブがまだない場合のみ追加
+    # DBのmappingではなくSidekiqの実ジョブで判定（古いmappingが残っていても誤検知しない）
+    if remind.snooze_on? && first_scheduled_time
+      has_snooze_for_this_occurrence = remind.remind_job_mappings.where(job_type: 'snooze').any? do |m|
+        job = Sidekiq::ScheduledSet.new.find_job(m.job_id)
+        job.present? && Time.zone.at(job.at) >= first_scheduled_time
+      end
+
+      unless has_snooze_for_this_occurrence
+        # 前回発生分の古いsnoozeジョブをクリア
+        remind.remind_job_mappings.where(job_type: 'snooze').each do |m|
+          Sidekiq::ScheduledSet.new.find_job(m.job_id)&.delete
+        end
+        remind.remind_job_mappings.where(job_type: 'snooze').delete_all
+
+        snooze_time = first_scheduled_time + remind.snooze_time.minutes
+        user = remind.user
+        if user.slack_member_id.present?
+          job = SnoozeJob.set(wait_until: snooze_time).perform_later(remind, user.id)
+          RemindJobMapping.create!(remind_id: remind.id, job_id: job.provider_job_id, job_type: 'snooze', user_id: user.id)
+        end
       end
     end
 
