@@ -126,6 +126,20 @@ class SlackController < ApplicationController
         Sidekiq::ScheduledSet.new.find_job(m.job_id)&.delete
       end
       remind.remind_job_mappings.where(user_id: user.id).delete_all
+
+      if remind.recurring? && remind.snooze_on?
+        upcoming_remind_time = remind.remind_job_mappings.where(job_type: 'remind').filter_map do |m|
+          job = Sidekiq::ScheduledSet.new.find_job(m.job_id)
+          Time.zone.at(job.at) if job
+        end.min
+
+        if upcoming_remind_time
+          snooze_at = upcoming_remind_time + remind.snooze_time.minutes
+          snooze_job = SnoozeJob.set(wait_until: snooze_at).perform_later(remind, user.id)
+          RemindJobMapping.create!(remind_id: remind.id, job_id: snooze_job.provider_job_id, job_type: 'snooze', user_id: user.id)
+        end
+      end
+
       send_slack_message(user.slack_member_id, t('slack.receive.stop_snooze_success', title: remind.title))
     end
   end
